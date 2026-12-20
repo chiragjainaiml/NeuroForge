@@ -22,11 +22,18 @@ def evaluate(model, inputs, targets, loss_fn=None):
     if len(x) == 0 or len(x) != len(y):
         raise ValueError("Evaluation data must have matching samples.")
 
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
+        raise ValueError("Evaluation data must contain finite values.")
+
     predictions = model.forward(Tensor(x)).data
+
+    if predictions.shape != y.shape:
+        raise ValueError("Prediction and target shapes must match.")
+
     loss_function = loss_fn or MeanSquaredError()
     loss = loss_function.forward(predictions, y)
 
     return {
-        "loss": loss,
-        "predictions": predictions,
+        "loss": float(loss),
+        "predictions": predictions.copy(),
     }
