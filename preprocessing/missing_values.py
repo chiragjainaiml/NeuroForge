@@ -20,6 +20,11 @@ class MissingValueImputer:
         if np.isinf(X).any():
             raise ValueError("X cannot contain infinity.")
 
+        # Check all-missing columns before calculating statistics.
+        if self.strategy != "constant":
+            if np.isnan(X).all(axis=0).any():
+                raise ValueError("A column contains only missing values.")
+
         if self.strategy == "constant":
             self.statistics_ = np.full(
                 X.shape[1], float(self.fill_value)
@@ -28,9 +33,6 @@ class MissingValueImputer:
             self.statistics_ = np.nanmean(X, axis=0)
         else:
             self.statistics_ = np.nanmedian(X, axis=0)
-
-        if not np.isfinite(self.statistics_).all():
-            raise ValueError("A column contains only missing values.")
 
         return self
 

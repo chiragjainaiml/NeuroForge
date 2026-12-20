@@ -10,14 +10,18 @@ def split_dataset(X, y=None, test_size=0.2, random_state=42):
     if not 0 < test_size < 1:
         raise ValueError("test_size must be between 0 and 1.")
 
-    if not np.isfinite(X).all():
-        raise ValueError("X contains missing or infinite values.")
+    # NaN is allowed here because it will be handled by the imputer.
+    if np.isinf(X).any():
+        raise ValueError("X contains infinite values.")
 
     if y is not None:
         y = np.asarray(y)
 
         if y.ndim != 1 or len(y) != len(X):
             raise ValueError("Invalid target array.")
+
+        if not np.isfinite(y).all():
+            raise ValueError("Targets contain missing or infinite values.")
 
     test_count = int(np.ceil(len(X) * test_size))
     test_count = max(1, min(test_count, len(X) - 1))
